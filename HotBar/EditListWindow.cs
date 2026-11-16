@@ -56,7 +56,9 @@ namespace HotBar
                     Shortcut s = list[i];
                     Where where = Shortcuts.Locate(s, out Car car);
                     string detail = where == Where.Gone ? "car not found"
-                        : where == Where.OffMap ? car.DisplayName + ", off the railroad" : car.DisplayName;
+                        : where == Where.OffMap ? car.DisplayName + ", off the railroad"
+                        // The car's name only when the shortcut has one of its own.
+                        : s.label == Shortcuts.Clean(car.DisplayName) ? "" : car.DisplayName;
                     scroll.HStack(row =>
                     {
                         row.AddLabel(Shortcuts.Escape(s.label) + "  <size=80%><color=#999999>" + Shortcuts.Escape(detail) + "</color></size>").FlexibleWidth();

@@ -17,7 +17,7 @@ namespace HotBar
 
         protected override string Title => "Add Shortcut";
 
-        public override WindowConfig Config => WindowConfig.AutoHeight(340, 100, 300, Window.Position.Center);
+        public override WindowConfig Config => WindowConfig.AutoHeight(340, 50, 300, Window.Position.Center);
 
         public static void Show(Car car)
         {

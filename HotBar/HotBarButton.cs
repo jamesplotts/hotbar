@@ -19,6 +19,8 @@ namespace HotBar
     {
         private const float ListWidth = 240f;
         private const float Gap = 4f;
+        // Space kept between the button or list and the right edge of the screen.
+        private const float Margin = 8f;
 
         private static HotBarButton _driver;
         private static bool _worldLoaded;
@@ -150,7 +152,8 @@ namespace HotBar
             Canvas canvas = _button.GetComponentInParent<Canvas>()?.rootCanvas;
             Camera cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             float scale = canvas != null ? canvas.scaleFactor : 1f;
-            var corner = new Vector2(_bar.Value.xMax, _bar.Value.yMin - Gap * scale);
+            // The row's reported area can run past the screen edge; keep the button on screen.
+            var corner = new Vector2(Mathf.Min(_bar.Value.xMax, Screen.width - Margin * scale), _bar.Value.yMin - Gap * scale);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, corner, cam, out Vector2 local))
                 _button.localPosition = new Vector3(local.x, local.y, 0f);
             if (IsOpen)
@@ -293,6 +296,7 @@ namespace HotBar
             Camera cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             float scale = canvas != null ? canvas.scaleFactor : 1f;
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[3]) - new Vector2(0f, Gap * scale);
+            screen.x = Mathf.Min(screen.x, Screen.width - Margin * scale);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, cam, out Vector2 local))
                 _list.localPosition = new Vector3(local.x, local.y, 0f);
         }
