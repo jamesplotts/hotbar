@@ -3,7 +3,7 @@
   "version": "__VERSION__",
   "name": "HotBar",
   "author": "jamesplotts",
-  "description": "Shortcuts to your cars and engines. Add one from a car's Car tab with Add Shortcut; the HotBar button under the top-right buttons drops down the list, and clicking one jumps the camera to that car. Edit List deletes and reorders them.",
+  "description": "Shortcuts to your cars and engines. Add one from a car's Car tab with Add Shortcut; the HotBar button under the top-right buttons drops down the list, and clicking one jumps the camera to that car. Edit List deletes and reorders them. Perfect for jumping To MOW Work Cars!",
   "assemblies": ["HotBar.dll"],
   "dependencies": {
     "required": ["rr/game >=0.6.0"]
