@@ -7,6 +7,15 @@ using UnityEngine;
 
 namespace HotBar
 {
+    internal enum Where
+    {
+        OnMap,
+        // Sent off through an interchange; it keeps its id and comes back.
+        OffMap,
+        // Sold, scrapped, or never on this railroad.
+        Gone,
+    }
+
     [Serializable]
     internal sealed class Shortcut
     {
@@ -131,11 +140,46 @@ namespace HotBar
             return trains != null && trains.TryGetCarForId(s.carId, out Car car) ? car : null;
         }
 
+        // Whether the camera can go to the car: a car sent off through an interchange keeps its
+        // id but isn't on the map (the game's "bardo") until it comes back; a sold or scrapped
+        // car is gone for good.
+        public static Where Locate(Shortcut s, out Car car)
+        {
+            try
+            {
+                car = CarFor(s);
+                if (car == null)
+                    return Where.Gone;
+                return car.IsInBardo ? Where.OffMap : Where.OnMap;
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Log?.Error("HotBar: couldn't look up car " + s.carId + ": " + ex.Message);
+                car = null;
+                return Where.Gone;
+            }
+        }
+
+        // What the list says about a car that can't be jumped to, or null when it can.
+        public static string Absence(Where where) => where switch
+        {
+            Where.OffMap => "Off the railroad through an interchange. It comes back when it's returned.",
+            Where.Gone => "That car isn't on this railroad any more.",
+            _ => null,
+        };
+
         public static void JumpTo(Shortcut s)
         {
-            Car car = CarFor(s);
-            if (car != null)
+            if (Locate(s, out Car car) != Where.OnMap)
+                return;
+            try
+            {
                 CameraSelector.shared?.FollowCar(car);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Log?.Error("HotBar: couldn't jump to " + car.DisplayName + ": " + ex.Message);
+            }
         }
 
         public static string Clean(string label)

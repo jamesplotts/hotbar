@@ -54,8 +54,9 @@ namespace HotBar
                 {
                     int index = i;
                     Shortcut s = list[i];
-                    Car car = Shortcuts.CarFor(s);
-                    string detail = car == null ? "car not found" : car.DisplayName;
+                    Where where = Shortcuts.Locate(s, out Car car);
+                    string detail = where == Where.Gone ? "car not found"
+                        : where == Where.OffMap ? car.DisplayName + ", off the railroad" : car.DisplayName;
                     scroll.HStack(row =>
                     {
                         row.AddLabel(Shortcuts.Escape(s.label) + "  <size=80%><color=#999999>" + Shortcuts.Escape(detail) + "</color></size>").FlexibleWidth();

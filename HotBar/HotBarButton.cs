@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Model;
 using TMPro;
 using UI;
 using UI.Builder;
@@ -264,12 +265,13 @@ namespace HotBar
                 foreach (Shortcut s in list)
                 {
                     Shortcut shortcut = s;
-                    bool found = Shortcuts.CarFor(s) != null;
+                    Where where = Shortcuts.Locate(s, out Car car);
                     builder.AddButton(Shortcuts.Escape(s.label), () =>
                     {
                         Close();
                         Shortcuts.JumpTo(shortcut);
-                    }).Disable(!found).Tooltip(Shortcuts.Escape(s.label), found ? "Jump the camera to " + Shortcuts.CarFor(s).DisplayName + " and follow it." : "That car isn't on this railroad any more.");
+                    }).Disable(where != Where.OnMap).Tooltip(Shortcuts.Escape(s.label),
+                        where == Where.OnMap ? "Jump the camera to " + car.DisplayName + " and follow it." : Shortcuts.Absence(where));
                 }
                 builder.Spacer(4f);
                 builder.AddButton("Edit List", () =>
