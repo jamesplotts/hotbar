@@ -45,7 +45,7 @@ namespace HotBar
             List<Shortcut> list = Shortcuts.Current;
             if (list.Count == 0)
             {
-                builder.AddLabelEmptyState("No shortcuts yet. Open a car and press Add Shortcut on its Car tab.");
+                builder.AddLabelEmptyState("No shortcuts yet. Select a car/loco and press Add Shortcut on its Car tab.");
                 return;
             }
             builder.VScrollView(scroll =>

@@ -45,7 +45,7 @@ namespace HotBar
             Car car = _car;
             if (car == null)
             {
-                builder.AddLabelEmptyState("Open a car and press Add Shortcut.");
+                builder.AddLabelEmptyState("Select a car/loco and press Add Shortcut.");
                 return;
             }
             Shortcut existing = Shortcuts.Find(car.id);

@@ -260,7 +260,7 @@ namespace HotBar
             {
                 List<Shortcut> list = Shortcuts.Current;
                 if (list.Count == 0)
-                    builder.AddLabel("<size=85%>No shortcuts yet. Open a car and press <b>Add Shortcut</b> on its Car tab.</size>");
+                    builder.AddLabel("<size=85%>No shortcuts yet. Select a car/loco and press <b>Add Shortcut</b> on its Car tab.</size>");
                 foreach (Shortcut s in list)
                 {
                     Shortcut shortcut = s;
