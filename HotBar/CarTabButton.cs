@@ -18,7 +18,7 @@ namespace HotBar
             builder.HStack(row =>
             {
                 row.AddButton("Add Shortcut", () => AddShortcutWindow.Show(car))
-                    .Tooltip("Add Shortcut", "Add this car to the HotBar list under the top-right buttons, to jump the camera to it from anywhere.");
+                    .Tooltip("Add Shortcut", "Add this car to the HotBar list (the first of the top-right buttons), to jump the camera to it from anywhere.");
                 row.Spacer(8f);
                 row.AddLabel(() =>
                 {

@@ -7,7 +7,7 @@ HotBar keeps a list of shortcuts to your cars and engines. Click one and the cam
 ## Using it
 
 - **Add a shortcut:** select a car/loco (click it) and on the **Car** tab press **Add Shortcut**. The Add Shortcut window suggests the car's name, such as "D&RGW 251"; keep it or type something easier to remember (up to 20 characters), then press **Add** (or Enter). **Cancel** closes the window without adding anything. Adding a car that's already on the list renames its shortcut.
-- **Jump to a car:** the HotBar button sits under the right end of the game's row of buttons, clock and balance at the top right. Click it for the list, and click a shortcut to jump the camera to that car and follow it. Click the button again, or anywhere else, to close the list. A car sent off the railroad through an interchange stays on the list greyed out until it comes back, then works again; one that's been sold or scrapped stays greyed out until you delete it.
+- **Jump to a car:** the HotBar button is the first of the game's buttons at the top right, left of Company. Click it for the list, and click a shortcut to jump the camera to that car and follow it. Click the button again, or anywhere else, to close the list. A car sent off the railroad through an interchange stays on the list greyed out until it comes back, then works again; one that's been sold or scrapped stays greyed out until you delete it.
 - **Edit List**, at the bottom of the list, opens a window where you can move shortcuts **Up** and **Down** and **Delete** them.
 
 Each railroad has its own list. The lists are kept on your computer in `HotBar.json` in the mod's folder, so in multiplayer each player has their own.

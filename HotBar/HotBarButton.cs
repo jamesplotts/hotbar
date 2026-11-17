@@ -12,14 +12,14 @@ using UnityEngine.UI;
 
 namespace HotBar
 {
-    // The HotBar button, docked under the right end of the game's top-right row of buttons, and
-    // the list it drops down. The button is a copy of one of the game's own icon buttons, so it
-    // looks and fades like them; the list is built with the game's UI builder.
+    // The HotBar button, first in the game's top-right row of buttons (Company, Roster, Switch
+    // List...), and the list it drops down. The button is a copy of one of the game's own icon
+    // buttons, so it looks and fades like them; the list is built with the game's UI builder.
     internal sealed class HotBarButton : MonoBehaviour
     {
         private const float ListWidth = 240f;
         private const float Gap = 4f;
-        // Space kept between the button or list and the right edge of the screen.
+        // Space kept between the list and the edges of the screen.
         private const float Margin = 8f;
 
         private static HotBarButton _driver;
@@ -32,8 +32,6 @@ namespace HotBar
         private RectTransform _list;
         private UIPanel _panel;
         private float _nextAttach;
-        private float _nextPlace;
-        private Rect? _bar;
 
         public static void Install()
         {
@@ -77,33 +75,28 @@ namespace HotBar
             }
         }
 
-        private void LateUpdate()
-        {
-            if (_button == null || Time.unscaledTime < _nextPlace)
-                return;
-            _nextPlace = Time.unscaledTime + 0.25f;
-            Place();
-        }
-
         private void Attach()
         {
             _area = FindAnyObjectByType<TopRightArea>();
             if (_area == null)
                 return;
-            // An icon button: one without a text label (the balance and clock have one).
-            Button template = _area.GetComponentsInChildren<Button>(false)
-                .FirstOrDefault(b => b.GetComponentInChildren<TMP_Text>(true) == null && b.GetComponentsInChildren<Image>(true).Length > 0);
-            if (template == null)
+            // The row's icon buttons: ones without a text label (the balance and clock have one).
+            // The Switch List button marks the row, as other mods (Anticipation) add to it too.
+            List<Button> icons = _area.GetComponentsInChildren<Button>(false)
+                .Where(b => b.GetComponentInChildren<TMP_Text>(true) == null && b.GetComponentsInChildren<Image>(true).Length > 0)
+                .ToList();
+            Button marker = icons.FirstOrDefault(b => b.onClick.GetPersistentEventCount() > 0
+                && b.onClick.GetPersistentMethodName(0) == nameof(TopRightArea.ClickedSwitchList)) ?? icons.FirstOrDefault();
+            if (marker == null)
                 return;
+            Transform row = marker.transform.parent;
+            // The leftmost icon button in that row: HotBar goes in front of it.
+            Button template = icons.Where(b => b.transform.parent == row).OrderBy(b => b.transform.GetSiblingIndex()).First();
 
-            GameObject go = Instantiate(template.gameObject, _area.transform, false);
+            GameObject go = Instantiate(template.gameObject, row, false);
             go.name = "HotBar Button";
+            go.transform.SetSiblingIndex(template.transform.GetSiblingIndex());
             _button = (RectTransform)go.transform;
-            Vector2 size = ((RectTransform)template.transform).rect.size;
-            (go.GetComponent<LayoutElement>() ?? go.AddComponent<LayoutElement>()).ignoreLayout = true;
-            _button.anchorMin = _button.anchorMax = new Vector2(0.5f, 0.5f);
-            _button.pivot = new Vector2(1f, 1f);
-            _button.sizeDelta = size;
 
             Button button = go.GetComponent<Button>();
             // A fresh event: the copy still calls whatever the original's button did.
@@ -112,7 +105,6 @@ namespace HotBar
             foreach (UITooltipProvider t in go.GetComponentsInChildren<UITooltipProvider>(true))
                 Destroy(t);
             go.AddComponent<UITooltipProvider>().TooltipInfo = new TooltipInfo("HotBar", "Shortcuts to your cars and engines. Add one with Add Shortcut on a car's Car tab.");
-            go.AddComponent<HoverRelay>().Area = _area;
 
             // The icon is the last image in the button (the first may be its background).
             Image[] images = go.GetComponentsInChildren<Image>(true);
@@ -121,9 +113,7 @@ namespace HotBar
             icon.overrideSprite = null;
             icon.preserveAspect = true;
 
-            _bar = null;
-            Place();
-            ModEntry.Log?.Info("HotBar: docked the HotBar button under the top-right buttons.");
+            ModEntry.Log?.Info("HotBar: added the HotBar button to the top-right buttons.");
         }
 
         private void Detach()
@@ -137,52 +127,6 @@ namespace HotBar
                 Destroy(_button.gameObject);
             _list = _blocker = _button = null;
             _area = null;
-            _bar = null;
-        }
-
-        // Under the right end of the row, whatever the row holds and however wide it is.
-        private void Place()
-        {
-            Rect? bar = BarRect();
-            if (bar.HasValue)
-                _bar = bar;
-            if (!_bar.HasValue)
-                return;
-            var parent = (RectTransform)_button.parent;
-            Canvas canvas = _button.GetComponentInParent<Canvas>()?.rootCanvas;
-            Camera cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            float scale = canvas != null ? canvas.scaleFactor : 1f;
-            // The row's reported area can run past the screen edge; keep the button on screen.
-            var corner = new Vector2(Mathf.Min(_bar.Value.xMax, Screen.width - Margin * scale), _bar.Value.yMin - Gap * scale);
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, corner, cam, out Vector2 local))
-                _button.localPosition = new Vector3(local.x, local.y, 0f);
-            if (IsOpen)
-                PlaceList();
-        }
-
-        // The screen area the row of buttons covers (screen pixels, origin bottom left), leaving
-        // out the HotBar button. The row fades out when not hovered, so this ignores fading.
-        private Rect? BarRect()
-        {
-            Rect? total = null;
-            var corners = new Vector3[4];
-            foreach (Graphic g in _area.GetComponentsInChildren<Graphic>(false))
-            {
-                if (!g.isActiveAndEnabled || g.color.a < 0.01f || g.canvas == null || g.transform.IsChildOf(_button))
-                    continue;
-                Canvas canvas = g.canvas.rootCanvas;
-                Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-                g.rectTransform.GetWorldCorners(corners);
-                Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
-                Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-                var r = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
-                // Skip anything empty or as big as the screen (a hover catcher, not a button).
-                if (r.width < 1f || r.height < 1f || r.width > Screen.width * 0.9f)
-                    continue;
-                total = total.HasValue ? Rect.MinMaxRect(Mathf.Min(total.Value.xMin, r.xMin), Mathf.Min(total.Value.yMin, r.yMin),
-                    Mathf.Max(total.Value.xMax, r.xMax), Mathf.Max(total.Value.yMax, r.yMax)) : r;
-            }
-            return total;
         }
 
         private void Toggle()
@@ -240,7 +184,7 @@ namespace HotBar
             _list = (RectTransform)list.transform;
             _list.SetParent(canvas.transform, false);
             _list.anchorMin = _list.anchorMax = new Vector2(0.5f, 0.5f);
-            _list.pivot = new Vector2(1f, 1f);
+            _list.pivot = new Vector2(0f, 1f);
             _list.sizeDelta = new Vector2(ListWidth, 40f);
             list.GetComponent<Image>().color = new Color(0.11f, 0.105f, 0.095f, 0.96f);
             var layout = list.AddComponent<VerticalLayoutGroup>();
@@ -286,7 +230,7 @@ namespace HotBar
             LayoutRebuilder.ForceRebuildLayoutImmediate(_list);
         }
 
-        // The list's top right corner under the button's bottom right.
+        // The list's top left corner under the button's bottom left, kept on screen.
         private void PlaceList()
         {
             var corners = new Vector3[4];
@@ -295,8 +239,8 @@ namespace HotBar
             Canvas canvas = canvasRect.GetComponent<Canvas>();
             Camera cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             float scale = canvas != null ? canvas.scaleFactor : 1f;
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[3]) - new Vector2(0f, Gap * scale);
-            screen.x = Mathf.Min(screen.x, Screen.width - Margin * scale);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[0]) - new Vector2(0f, Gap * scale);
+            screen.x = Mathf.Min(screen.x, Screen.width - (ListWidth + Margin) * scale);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, cam, out Vector2 local))
                 _list.localPosition = new Vector3(local.x, local.y, 0f);
         }
@@ -334,24 +278,6 @@ namespace HotBar
                 _icon = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
                 _icon.name = "HotBar Icon";
                 return _icon;
-            }
-        }
-
-        // Tells the row the pointer is over it, so it doesn't fade out under the HotBar button.
-        private sealed class HoverRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-        {
-            public TopRightArea Area;
-
-            public void OnPointerEnter(PointerEventData eventData)
-            {
-                if (Area != null)
-                    Area.OnHover(true);
-            }
-
-            public void OnPointerExit(PointerEventData eventData)
-            {
-                if ((_driver == null || !_driver.IsOpen) && Area != null)
-                    Area.OnHover(false);
             }
         }
 
