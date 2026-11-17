@@ -245,7 +245,8 @@ namespace HotBar
                 _list.localPosition = new Vector3(local.x, local.y, 0f);
         }
 
-        // A list of shortcuts: three bars with a dot before each, drawn once.
+        // A rounded square with an arrow pointing down to the left, drawn once in white so the
+        // button tints it like the game's own icons.
         private static Sprite Icon
         {
             get
@@ -258,20 +259,7 @@ namespace HotBar
                 for (int y = 0; y < n; y++)
                 {
                     for (int x = 0; x < n; x++)
-                    {
-                        float a = 0f;
-                        foreach (float row in new[] { 15f, 32f, 49f })
-                        {
-                            // Dot.
-                            float d = Mathf.Sqrt((x + 0.5f - 12f) * (x + 0.5f - 12f) + (y + 0.5f - row) * (y + 0.5f - row));
-                            a = Mathf.Max(a, Mathf.Clamp01(5.5f - d));
-                            // Bar with rounded ends, 22 to 56 across, 8 thick.
-                            float bx = Mathf.Clamp(x + 0.5f, 26f, 54f);
-                            float db = Mathf.Sqrt((x + 0.5f - bx) * (x + 0.5f - bx) + (y + 0.5f - row) * (y + 0.5f - row));
-                            a = Mathf.Max(a, Mathf.Clamp01(4.5f - db));
-                        }
-                        px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255f));
-                    }
+                        px[y * n + x] = new Color32(255, 255, 255, (byte)(Coverage(x + 0.5f, y + 0.5f) * 255f));
                 }
                 tex.SetPixels32(px);
                 tex.Apply();
@@ -279,6 +267,31 @@ namespace HotBar
                 _icon.name = "HotBar Icon";
                 return _icon;
             }
+        }
+
+        // How much of the pixel at (x, y) (y up) the icon covers.
+        private static float Coverage(float x, float y)
+        {
+            // Outline of a rounded square: centre 32, half size 26, corner radius 11, 5 thick.
+            float qx = Mathf.Abs(x - 32f) - 15f, qy = Mathf.Abs(y - 32f) - 15f;
+            float box = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - 11f;
+            float a = Mathf.Clamp01(3f - Mathf.Abs(box));
+            // Shaft from the upper right toward the lower left.
+            a = Mathf.Max(a, Mathf.Clamp01(3.5f - Segment(new Vector2(x, y), new Vector2(44f, 44f), new Vector2(26f, 26f))));
+            // Head: a triangle with its tip at (17, 17) and its base 14 px up the diagonal, 20 px across.
+            Vector2 p = new Vector2(x - 17f, y - 17f);
+            float along = (p.x + p.y) / Mathf.Sqrt(2f);
+            float across = Mathf.Abs(p.y - p.x) / Mathf.Sqrt(2f);
+            float length = 14f * Mathf.Sqrt(2f);
+            float inside = Mathf.Min(along, Mathf.Min(length - along, along / length * 10f - across));
+            return Mathf.Max(a, Mathf.Clamp01(inside + 0.5f));
+        }
+
+        private static float Segment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - a - t * ab).magnitude;
         }
 
         private sealed class ClickCatcher : MonoBehaviour, IPointerClickHandler
