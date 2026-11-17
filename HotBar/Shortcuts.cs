@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Game.State;
+using KeyValue.Runtime;
 using Model;
 using UnityEngine;
 
@@ -31,21 +32,35 @@ namespace HotBar
         public List<Shortcut> shortcuts = new List<Shortcut>();
     }
 
+    // The list as it's kept in the save.
+    [Serializable]
+    internal sealed class SavedShortcuts
+    {
+        public List<Shortcut> shortcuts = new List<Shortcut>();
+    }
+
     [Serializable]
     internal sealed class ShortcutFile
     {
         public List<RailroadShortcuts> railroads = new List<RailroadShortcuts>();
     }
 
-    // HotBar.json in the mod folder: the shortcuts for every railroad you've played, kept on
-    // this computer only (in multiplayer each player has their own list).
+    // The shortcuts are kept in the save itself, under "hotbar" in the game's own properties,
+    // so each save has its own list. Only the host can write those, so a multiplayer guest keeps
+    // a list of their own in HotBar.json in the mod folder, as every player did before 0.1.1.
+    // The first time a save is played with 0.1.1, the list HotBar.json held for its railroad
+    // is copied into it.
     internal static class Shortcuts
     {
         public const int MaxLabel = 20;
         private const string FileName = "HotBar.json";
+        private const string SaveKey = "hotbar";
 
         private static string _path;
         private static ShortcutFile _file = new ShortcutFile();
+        // The save's list, and the text it was read from, so it's only parsed again when that changes.
+        private static string _savedJson;
+        private static List<Shortcut> _saved;
 
         // Raised whenever the list changes, so the drop-down and windows can redraw.
         public static event Action Changed;
@@ -82,19 +97,71 @@ namespace HotBar
             }
         }
 
-        public static List<Shortcut> Current
+        private static IKeyValueObject Game
         {
             get
             {
-                string key = RailroadKey;
-                RailroadShortcuts entry = _file.railroads.Find(r => r.railroad == key);
-                if (entry == null)
+                try
                 {
-                    entry = new RailroadShortcuts { railroad = key };
-                    _file.railroads.Add(entry);
+                    return StateManager.Shared?.Storage?.GameKeyValueObject;
                 }
-                return entry.shortcuts;
+                catch (Exception)
+                {
+                    return null;
+                }
             }
+        }
+
+        // Single player, or hosting: the list lives in the save.
+        private static bool InSave => Game != null && StateManager.CheckAuthorizedToChangeProperty(GameStorage.ObjectId, SaveKey);
+
+        public static List<Shortcut> Current => InSave ? SaveList() : FileList();
+
+        private static List<Shortcut> SaveList()
+        {
+            string json = Game[SaveKey].StringValue;
+            if (string.IsNullOrEmpty(json))
+            {
+                // Never saved in this save: start from what HotBar.json held for this railroad.
+                RailroadShortcuts old = _file.railroads.Find(r => r.railroad == RailroadKey);
+                _saved = old != null ? new List<Shortcut>(old.shortcuts) : new List<Shortcut>();
+                WriteSave();
+                if (_saved.Count > 0)
+                    ModEntry.Log?.Info("HotBar: moved " + _saved.Count + " shortcuts from HotBar.json into this save.");
+                return _saved;
+            }
+            if (json != _savedJson || _saved == null)
+            {
+                try
+                {
+                    _saved = JsonUtility.FromJson<SavedShortcuts>(json)?.shortcuts ?? new List<Shortcut>();
+                }
+                catch (Exception ex)
+                {
+                    ModEntry.Log?.Error("HotBar: couldn't read the save's shortcuts: " + ex.Message);
+                    _saved = new List<Shortcut>();
+                }
+                _savedJson = json;
+            }
+            return _saved;
+        }
+
+        private static void WriteSave()
+        {
+            _savedJson = JsonUtility.ToJson(new SavedShortcuts { shortcuts = _saved });
+            Game[SaveKey] = Value.String(_savedJson);
+        }
+
+        private static List<Shortcut> FileList()
+        {
+            string key = RailroadKey;
+            RailroadShortcuts entry = _file.railroads.Find(r => r.railroad == key);
+            if (entry == null)
+            {
+                entry = new RailroadShortcuts { railroad = key };
+                _file.railroads.Add(entry);
+            }
+            return entry.shortcuts;
         }
 
         public static Shortcut Find(string carId) => Current.Find(s => s.carId == carId);
@@ -193,6 +260,19 @@ namespace HotBar
 
         private static void Save()
         {
+            if (InSave)
+            {
+                try
+                {
+                    WriteSave();
+                }
+                catch (Exception ex)
+                {
+                    ModEntry.Log?.Error("HotBar: couldn't save the shortcuts in the save: " + ex.Message);
+                }
+                Changed?.Invoke();
+                return;
+            }
             Changed?.Invoke();
             if (_path == null)
                 return;

@@ -245,8 +245,8 @@ namespace HotBar
                 _list.localPosition = new Vector3(local.x, local.y, 0f);
         }
 
-        // A rounded square with an arrow pointing down to the left, drawn once in white so the
-        // button tints it like the game's own icons.
+        // A rounded square with an arrow pointing down to the left, drawn once in the cream of
+        // the game's own icons (their colour is in their pictures, not the button's tint).
         private static Sprite Icon
         {
             get
@@ -259,7 +259,7 @@ namespace HotBar
                 for (int y = 0; y < n; y++)
                 {
                     for (int x = 0; x < n; x++)
-                        px[y * n + x] = new Color32(255, 255, 255, (byte)(Coverage(x + 0.5f, y + 0.5f) * 255f));
+                        px[y * n + x] = new Color32(220, 212, 200, (byte)(Coverage(x + 0.5f, y + 0.5f) * 255f));
                 }
                 tex.SetPixels32(px);
                 tex.Apply();
