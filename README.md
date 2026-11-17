@@ -10,7 +10,7 @@ HotBar keeps a list of shortcuts to your cars and engines. Click one and the cam
 - **Jump to a car:** the HotBar button is the leftmost of the game's buttons at the top right. Click it for the list, and click a shortcut to jump the camera to that car and follow it. Click the button again, or anywhere else, to close the list. A car sent off the railroad through an interchange stays on the list greyed out until it comes back, then works again; one that's been sold or scrapped stays greyed out until you delete it.
 - **Edit List**, at the bottom of the list, opens a window where you can move shortcuts **Up** and **Down** and **Delete** them.
 
-Each save has its own list, kept in the save itself. The first time you load a save with this version, it picks up the list you had for that railroad before. In multiplayer only the host's list is kept in the save; guests keep their own in `HotBar.json` in the mod's folder.
+Each save has its own list, kept in the save itself, so save the game to keep your shortcuts. In multiplayer only the host's list is kept in the save; guests keep their own in `HotBar.json` in the mod's folder.
 
 ## Install
 

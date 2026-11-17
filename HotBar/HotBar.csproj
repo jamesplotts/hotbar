@@ -14,7 +14,7 @@
     <GameAssembly Include="UnityEngine.UI" />
     <GameAssembly Include="Unity.TextMeshPro" />
     <GameAssembly Include="UnityEngine.UIModule" />
-    <GameAssembly Include="UnityEngine.JSONSerializeModule" />
+    <GameAssembly Include="Newtonsoft.Json" />
   </ItemGroup>
 
   <ItemGroup>
