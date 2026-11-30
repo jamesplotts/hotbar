@@ -259,7 +259,7 @@ namespace HotBar
                 for (int y = 0; y < n; y++)
                 {
                     for (int x = 0; x < n; x++)
-                        px[y * n + x] = new Color32(220, 212, 200, (byte)(Coverage(x + 0.5f, y + 0.5f) * 255f));
+                        px[y * n + x] = new Color32(208, 201, 188, (byte)(Coverage(x + 0.5f, y + 0.5f) * 255f));
                 }
                 tex.SetPixels32(px);
                 tex.Apply();
@@ -272,18 +272,18 @@ namespace HotBar
         // How much of the pixel at (x, y) (y up) the icon covers.
         private static float Coverage(float x, float y)
         {
-            // Outline of a rounded square: centre 32, half size 26, corner radius 11, 5 thick.
+            // Outline of a rounded square: centre 32, half size 22.5, corner radius 7.5, ~2.6 thick.
             float qx = Mathf.Abs(x - 32f) - 15f, qy = Mathf.Abs(y - 32f) - 15f;
-            float box = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - 11f;
-            float a = Mathf.Clamp01(3f - Mathf.Abs(box));
-            // Shaft from the upper right toward the lower left.
-            a = Mathf.Max(a, Mathf.Clamp01(3.5f - Segment(new Vector2(x, y), new Vector2(44f, 44f), new Vector2(26f, 26f))));
-            // Head: a triangle with its tip at (17, 17) and its base 14 px up the diagonal, 20 px across.
-            Vector2 p = new Vector2(x - 17f, y - 17f);
+            float box = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - 7.5f;
+            float a = Mathf.Clamp01(1.8f - Mathf.Abs(box));
+            // Shaft from the upper right toward the lower left, matching the outline weight.
+            a = Mathf.Max(a, Mathf.Clamp01(1.8f - Segment(new Vector2(x, y), new Vector2(43f, 43f), new Vector2(28f, 28f))));
+            // Head: a compact triangle with its tip at (21, 21), 12.5 px along the diagonal, 13 px across.
+            Vector2 p = new Vector2(x - 21f, y - 21f);
             float along = (p.x + p.y) / Mathf.Sqrt(2f);
             float across = Mathf.Abs(p.y - p.x) / Mathf.Sqrt(2f);
-            float length = 14f * Mathf.Sqrt(2f);
-            float inside = Mathf.Min(along, Mathf.Min(length - along, along / length * 10f - across));
+            const float length = 12.5f;
+            float inside = Mathf.Min(along, Mathf.Min(length - along, along / length * 6.5f - across));
             return Mathf.Max(a, Mathf.Clamp01(inside + 0.5f));
         }
 
