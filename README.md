@@ -1,6 +1,8 @@
 # HotBar
 
-A Railroader mod for the 0.6 built-in mod loader. Download it from [Nexus Mods](https://www.nexusmods.com/railroader/mods/2306) or the [Releases](https://github.com/jamesplotts/hotbar/releases) page.
+Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=hotbar
+
+A Railroader mod for the 0.6 built-in mod loader. Download it from the [Releases](https://github.com/jamesplotts/hotbar/releases) page.
 
 HotBar keeps a list of shortcuts to your cars and engines. Click one and the camera jumps to that car and follows it.
 
