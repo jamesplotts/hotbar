@@ -2,8 +2,6 @@
 
 **Download:** [railroadermods.com/mod/hotbar](https://railroadermods.com/mod/hotbar) (virus-scanned releases), or install and keep it updated with the [Switchyard mod manager](https://github.com/jamesplotts/switchyard).
 
-Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=hotbar
-
 A Railroader mod for the 0.6 built-in mod loader. Download it from the [Releases](https://github.com/jamesplotts/hotbar/releases) page.
 
 HotBar keeps a list of shortcuts to your cars and engines. Click one and the camera jumps to that car and follows it.
