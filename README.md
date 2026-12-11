@@ -1,5 +1,7 @@
 # HotBar
 
+**Download:** [railroadermods.com/mod/hotbar](https://railroadermods.com/mod/hotbar) (virus-scanned releases), or install and keep it updated with the [Switchyard mod manager](https://github.com/jamesplotts/switchyard).
+
 Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=hotbar
 
 A Railroader mod for the 0.6 built-in mod loader. Download it from the [Releases](https://github.com/jamesplotts/hotbar/releases) page.
