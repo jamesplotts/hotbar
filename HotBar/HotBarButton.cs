@@ -19,6 +19,7 @@ namespace HotBar
     {
         private const float ListWidth = 240f;
         private const float Gap = 4f;
+        private const float TabPad = 1f;
         // Space kept between the list and the edges of the screen.
         private const float Margin = 8f;
 
@@ -30,7 +31,10 @@ namespace HotBar
         private RectTransform _button;
         private RectTransform _blocker;
         private RectTransform _list;
+        private HotBarFrame _frame;
         private UIPanel _panel;
+        private Vector3 _lastBtnCorner0;
+        private Vector3 _lastBtnCorner2;
         private float _nextAttach;
 
         public static void Install()
@@ -73,6 +77,18 @@ namespace HotBar
                 _nextAttach = Time.unscaledTime + 1f;
                 Attach();
             }
+        }
+
+        private void LateUpdate()
+        {
+            // Keep the list and its tab outline locked to the button if the top-right bar shifts.
+            if (!IsOpen || _button == null || _list == null)
+                return;
+            var corners = new Vector3[4];
+            _button.GetWorldCorners(corners);
+            if ((corners[0] - _lastBtnCorner0).sqrMagnitude > 0.01f
+                || (corners[2] - _lastBtnCorner2).sqrMagnitude > 0.01f)
+                PlaceList();
         }
 
         private void Attach()
@@ -126,6 +142,7 @@ namespace HotBar
             if (_button != null)
                 Destroy(_button.gameObject);
             _list = _blocker = _button = null;
+            _frame = null;
             _area = null;
         }
 
@@ -180,13 +197,13 @@ namespace HotBar
             blocker.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
             blocker.AddComponent<ClickCatcher>().Clicked = Close;
 
-            var list = new GameObject("HotBar List", typeof(RectTransform), typeof(Image));
+            var list = new GameObject("HotBar List", typeof(RectTransform), typeof(HotBarFrame));
             _list = (RectTransform)list.transform;
+            _frame = list.GetComponent<HotBarFrame>();
             _list.SetParent(canvas.transform, false);
             _list.anchorMin = _list.anchorMax = new Vector2(0.5f, 0.5f);
             _list.pivot = new Vector2(0f, 1f);
             _list.sizeDelta = new Vector2(ListWidth, 40f);
-            list.GetComponent<Image>().color = new Color(0.11f, 0.105f, 0.095f, 0.96f);
             var layout = list.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(8, 8, 8, 8);
             layout.spacing = 4f;
@@ -235,14 +252,32 @@ namespace HotBar
         {
             var corners = new Vector3[4];
             _button.GetWorldCorners(corners);
+            _lastBtnCorner0 = corners[0];
+            _lastBtnCorner2 = corners[2];
             var canvasRect = (RectTransform)_list.parent;
             Canvas canvas = canvasRect.GetComponent<Canvas>();
             Camera cam = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             float scale = canvas != null ? canvas.scaleFactor : 1f;
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[0]) - new Vector2(0f, Gap * scale);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, corners[0]) - new Vector2(TabPad * scale, Gap * scale);
             screen.x = Mathf.Min(screen.x, Screen.width - (ListWidth + Margin) * scale);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, cam, out Vector2 local))
                 _list.localPosition = new Vector3(local.x, local.y, 0f);
+            UpdateFrame(corners, canvasRect);
+        }
+
+        private void UpdateFrame(Vector3[] btnCorners, RectTransform canvasRect)
+        {
+            if (_frame == null)
+                return;
+            Vector3 topLeft = _list.InverseTransformPoint(btnCorners[1]);
+            Vector3 topRight = _list.InverseTransformPoint(btnCorners[2]);
+            var canvasCorners = new Vector3[4];
+            canvasRect.GetWorldCorners(canvasCorners);
+            float canvasTop = _list.InverseTransformPoint(canvasCorners[1]).y;
+            float tabL = topLeft.x - TabPad;
+            float tabR = topRight.x + TabPad;
+            float tabT = Mathf.Min(topLeft.y + TabPad, canvasTop - 0.5f);
+            _frame.SetTab(tabL, tabR, tabT);
         }
 
         // A rounded square with an arrow pointing down to the left, drawn once in the cream of

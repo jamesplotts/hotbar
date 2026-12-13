@@ -31,5 +31,8 @@ MIT licensed. Includes Harmony by Andreas Pardeike (MIT).
 
 ## Changelog
 
+### 0.1.4 (2026-12-13)
+- Outline the HotBar top-bar icon and its shortcut dropdown as one continuous framed shape matching Railroader's window borders while the list is open; the outline disappears when the list closes.
+
 ### 0.1.2 (2026-11-29)
 - Softened the HotBar button icon in the top-right bar to match the thin outline weight and tone of the game's own bar icons.
